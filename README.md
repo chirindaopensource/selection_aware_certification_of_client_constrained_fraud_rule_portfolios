@@ -1149,7 +1149,6 @@ selection_aware_certification_of_client_constrained_fraud_rule_portfolios/
 ├── study_config.json            # the same configuration as JSON (header + STUDY_CONFIG)
 ├── requirements.txt             # pinned versions of the verified environment
 ├── usage_example.md             # the usage example, embedded above
-├── inputs_discussion.txt        # the imports each callable requires, and the import block
 ├── key_callables_discussion.txt # the 24 task orchestrators, one section each
 ├── LICENSE
 └── README.md
