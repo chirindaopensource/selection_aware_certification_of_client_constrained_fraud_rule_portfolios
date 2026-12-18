@@ -1,0 +1,1185 @@
+{
+  "_header": [
+    "============================================================================",
+    "",
+    "Study configuration: Selection-Aware Certification of Client-Constrained",
+    "Fraud Rule Portfolios Under Synthetic Distribution Shift",
+    "",
+    "This file holds every study parameter of the STUDY_CONFIG dictionary in the",
+    "project notebook, leaf for leaf, for the pipeline orchestrated by",
+    "run_task_16. It carries the synthetic generator designs, partitions,",
+    "candidate-pool grammar, shortlist and family sizes, the exact Bonferroni",
+    "levels, the five selection policies, the outcome definitions, the",
+    "bootstrap, the validation-size sweep, the BAF Base arm, the verification",
+    "targets and the provenance settings. Each value's evidence tier (S1",
+    "stated in the manuscript, S2 arithmetically forced, S3 reconstructed,",
+    "or absent and adopted with a rationale) is annotated in the notebook.",
+    "Tuples are stored as lists, sets as sorted lists, and the integer month",
+    "keys of shift_severity_by_month as strings.",
+    "",
+    "Paper Reference:",
+    "Pande, R., & Zeng, Y. (2026). Selection-Aware Certification of",
+    "Client-Constrained Fraud Rule Portfolios Under Synthetic Distribution",
+    "Shift. arXiv preprint arXiv:2611.18687.",
+    "https://arxiv.org/abs/2611.18687v1",
+    "",
+    "Author: CS Chirinda",
+    "License: MIT",
+    "Version: 1.0.0",
+    "",
+    "============================================================================"
+  ],
+  "STUDY_CONFIG": {
+    "study_identity": {
+      "arxiv_id": "2611.18687v1",
+      "primary_category": "q-fin.RM",
+      "release_date": "2026-11-03",
+      "title": "Selection-Aware Certification of Client-Constrained Fraud Rule Portfolios Under Synthetic Distribution Shift",
+      "authors": [
+        "Rishabh Pande",
+        "Yu Zeng"
+      ],
+      "corresponding_author": "Rishabh Pande",
+      "affiliation": "Socure, United States",
+      "orcid": "0009-0004-1901-7109",
+      "external_funding": false,
+      "conflicts_of_interest": false,
+      "customer_transaction_data_used": false,
+      "generators_author_designed": true,
+      "generators_calibrated_to_transaction_logs": false,
+      "study_type": "application_focused_empirical_evaluation",
+      "claims_new_general_risk_control_principle": false,
+      "artifact_bundle_locatable_from_paper": false
+    },
+    "raw_input_schemas": {
+      "bal_raw": {
+        "tier_columns": "S3",
+        "tier_classes": "S1",
+        "tier_rowcounts": "S2",
+        "rows_per_dataset": 7500,
+        "total_rows": 36000000,
+        "columns": {
+          "record_id": "int64",
+          "dataset_id": "int16",
+          "structure": "category",
+          "prevalence_pi": "float64",
+          "label_flip_eta": "float64",
+          "score_strength_level": "category",
+          "reason_sensitivity_level": "category",
+          "holdout_degradation": "category",
+          "replicate_index": "int16",
+          "part": "category",
+          "y_latent": "int8",
+          "y_observed": "int8",
+          "score_1": "float64",
+          "score_2": "float64",
+          "score_3": "float64",
+          "score_4": "float64",
+          "score_5": "float64",
+          "reason_1": "int8",
+          "reason_2": "int8",
+          "reason_3": "int8",
+          "reason_4": "int8",
+          "reason_5": "int8",
+          "reason_6": "int8",
+          "reason_7": "int8",
+          "reason_8": "int8"
+        },
+        "expected_uniqueness": [
+          "dataset_id",
+          "record_id"
+        ],
+        "assert_values_set": {
+          "structure": [
+            "complementary",
+            "redundant"
+          ],
+          "prevalence_pi": [
+            0.03,
+            0.07
+          ],
+          "label_flip_eta": [
+            0.0,
+            0.05
+          ],
+          "score_strength_level": [
+            "strong",
+            "weak"
+          ],
+          "reason_sensitivity_level": [
+            "high",
+            "low"
+          ],
+          "holdout_degradation": [
+            "absent",
+            "moderate"
+          ],
+          "part": [
+            "holdout",
+            "train",
+            "val"
+          ]
+        }
+      },
+      "chrono_raw": {
+        "tier_columns": "S3",
+        "tier_rowcounts": "S2",
+        "rows_per_dataset": 8000,
+        "total_rows": 12800000,
+        "columns": {
+          "record_id": "int64",
+          "dataset_id": "object",
+          "month": "int16",
+          "part": "category",
+          "structure": "category",
+          "prevalence_pi": "float64",
+          "label_flip_eta": "float64",
+          "score_strength_level": "category",
+          "reason_sensitivity_level": "category",
+          "replicate_index": "int16",
+          "shift_severity": "float64",
+          "y_latent": "int8",
+          "y_observed": "int8",
+          "score_1": "float64",
+          "score_2": "float64",
+          "score_3": "float64",
+          "score_4": "float64",
+          "score_5": "float64",
+          "reason_1": "int8",
+          "reason_2": "int8",
+          "reason_3": "int8",
+          "reason_4": "int8",
+          "reason_5": "int8",
+          "reason_6": "int8",
+          "reason_7": "int8",
+          "reason_8": "int8"
+        },
+        "expected_uniqueness": [
+          "dataset_id",
+          "record_id"
+        ],
+        "part_derived_from_month": true
+      },
+      "baf_raw": {
+        "tier_identity": "S1",
+        "tier_columns": "S3_verify_against_release",
+        "dataset_name": "Bank Account Fraud Base",
+        "release_identifier": "Kaggle Version 2",
+        "primary_reference": "[22]",
+        "origination_reference": "[8]",
+        "raw_csv_redistributed": false,
+        "row_level_expressions_redistributed": false,
+        "checksum_algorithm": "sha256",
+        "checksum_recorded_at_ingestion": true,
+        "admitted_numeric_features": [
+          "income",
+          "name_email_similarity",
+          "prev_address_months_count",
+          "current_address_months_count",
+          "customer_age",
+          "days_since_request",
+          "intended_balcon_amount",
+          "zip_count_4w",
+          "velocity_6h",
+          "velocity_24h",
+          "velocity_4w",
+          "bank_branch_count_8w",
+          "date_of_birth_distinct_emails_4w",
+          "credit_risk_score",
+          "bank_months_count",
+          "proposed_credit_limit",
+          "session_length_in_minutes",
+          "device_distinct_emails_8w"
+        ],
+        "admitted_binary_features": [
+          "email_is_free",
+          "phone_home_valid",
+          "phone_mobile_valid",
+          "has_other_cards",
+          "foreign_request",
+          "keep_alive_session"
+        ],
+        "admitted_categorical_features": [
+          "payment_type",
+          "employment_status",
+          "housing_status",
+          "source",
+          "device_os"
+        ],
+        "excluded_features": [
+          "device_fraud_count"
+        ],
+        "missing_value_sentinel": -1
+      }
+    },
+    "preprocessing": {
+      "drop_before_fitting": [
+        "record_id",
+        "dataset_id",
+        "part",
+        "y_latent",
+        "month",
+        "shift_severity",
+        "structure",
+        "prevalence_pi",
+        "label_flip_eta",
+        "score_strength_level",
+        "reason_sensitivity_level",
+        "holdout_degradation",
+        "replicate_index"
+      ],
+      "latent_label_in_feature_matrix": false,
+      "train_fit_fraction": 0.8,
+      "train_rank_fraction": 0.2,
+      "split_is_deterministic": true,
+      "split_ordering_rule": "hash(seed, row_index)_ascending_then_first_80pct",
+      "threshold_placement": "training_quantiles",
+      "min_rule_support_s_min": 20,
+      "support_counted_on": "candidate_fit_partition",
+      "standardisation_applied": false,
+      "float_precision_required": "float64",
+      "class_imbalance_resampling": null,
+      "row_order_assumed_to_equal_partition": false,
+      "categorical_encoding_baf": "ordinal_integer_from_fit_partition_levels",
+      "missing_value_handling_baf": "leave_as_value_-1"
+    },
+    "eq1_or_strategy": {
+      "rule_min_literals": 1,
+      "rule_max_literals": 2,
+      "literal_relation_constraint": "across_distinct_features",
+      "portfolio_min_size": 1,
+      "portfolio_max_size_k_max": 4,
+      "portfolio_is_unordered_set": true,
+      "portfolio_is_permutation_invariant": true,
+      "max_total_literals": 8,
+      "model_representation": "bounded_disjunctive_normal_form",
+      "aggregation_operator": "logical_or",
+      "matched_set_operator": "set_union",
+      "deduplication_enforced": true,
+      "idempotence_required": true,
+      "summing_of_per_rule_counts_permitted": false,
+      "metric_substrate": "C(S)",
+      "standalone_metric_averaging_permitted": false,
+      "label_column": "y_observed",
+      "latent_label_used_in_metric": false,
+      "four_rule_limit_is_production_limit": false,
+      "top_ten_shortlist_is_production_limit": false
+    },
+    "eq2_precision_floor": {
+      "policy_name_verbatim": "precision-floor/recall-maximizing",
+      "tau_P_values": [
+        0.6,
+        0.75
+      ],
+      "tau_P_is_operational_recommendation": false,
+      "priority_metric": "recall",
+      "constraint_metric": "precision",
+      "constraint_inequality_direction": ">=",
+      "tie_break_rule": "highest_constrained_metric_point_estimate; then_lowest_lexicographic_frozen_rank_tuple",
+      "alert_volume_cap": null,
+      "false_positive_rate_cap": null
+    },
+    "eq3_recall_floor": {
+      "policy_name_verbatim": "recall-floor/precision-maximizing",
+      "tau_R_values": [
+        0.3,
+        0.5
+      ],
+      "tau_R_is_operational_recommendation": false,
+      "priority_metric": "precision",
+      "constraint_metric": "recall",
+      "constraint_inequality_direction": ">=",
+      "tie_break_rule": "highest_constrained_metric_point_estimate; then_lowest_lexicographic_frozen_rank_tuple"
+    },
+    "bonferroni_family": {
+      "family_size_M_main": 385,
+      "family_size_M_baf": 30,
+      "shortlist_K_main": 10,
+      "shortlist_K_baf": 5,
+      "portfolio_max_size_k_max": 4,
+      "binomial_components_main": [
+        10,
+        45,
+        120,
+        210
+      ],
+      "binomial_components_baf": [
+        5,
+        10,
+        10,
+        5
+      ],
+      "binomial_sum_main": 385,
+      "binomial_sum_baf": 30,
+      "family_frozen_before_certification": true,
+      "family_size_is_design_constant": true,
+      "assertion_is_blocking": true
+    },
+    "certification_bounds": {
+      "alpha": 0.05,
+      "sidedness": "one_sided",
+      "bonferroni_alpha_star_main": 0.00012987012987012987,
+      "bonferroni_alpha_star_baf": 0.0016666666666666668,
+      "multiplicity_correction": "bonferroni_union_bound",
+      "bound_family": "clopper_pearson_exact",
+      "certified_iff_floor": "p_low >= client_floor",
+      "certified_iff_cap": "p_up <= client_cap",
+      "lower_bound_formula": "Beta^{-1}(alpha_star; X_S, N_S-X_S+1)",
+      "upper_bound_formula": "Beta^{-1}(1-alpha_star; X_S+1, N_S-X_S)",
+      "lower_bound_case_X_eq_0": 0.0,
+      "lower_bound_case_X_eq_N": "alpha_star**(1/N_S)",
+      "upper_bound_case_X_eq_0": "1-(alpha_star**(1/N_S))",
+      "upper_bound_case_X_eq_N": 1.0,
+      "trials_for_precision": "alerts = |C(S)|",
+      "trials_for_recall": "actual_fraud_labels",
+      "trials_for_fpr": "legitimate_records",
+      "successes_for_precision_and_recall": "true_positives",
+      "successes_for_fpr": "false_positives",
+      "empty_certified_set_output": "abstention",
+      "abstention_is_failure": false,
+      "certification_examples_independent": true,
+      "certification_examples_exchangeable": true,
+      "shift_robustness_guaranteed": false,
+      "procedures_not_implemented": [
+        "full_learn_then_test_framework",
+        "fixed_sequence_testing",
+        "step_down_procedures",
+        "importance_weighted_certification"
+      ]
+    },
+    "evaluation_workflow": {
+      "n_stages": 4,
+      "stage_labels": [
+        "candidate_fit_and_rule_generation",
+        "training_only_ranking_freeze_top_10",
+        "independent_validation_certify_385_portfolios",
+        "deploy_if_certified_measure_on_heldout"
+      ],
+      "wall_1_training_validation": "generation_and_ranking_complete_before_certification",
+      "wall_2_validation_holdout": "heldout_used_only_for_final_evaluation",
+      "wall_3_frozen_family": "candidate_family_immutable_before_certification",
+      "holdout_used_for_ranking": false,
+      "holdout_used_for_selection": false,
+      "holdout_used_for_certification": false
+    },
+    "readable_generator": {
+      "generator_types": [
+        "positive_single_feature_condition",
+        "two_condition_conjunction"
+      ],
+      "conjunction_relation": "across_distinct_features",
+      "threshold_placement": "training_quantiles",
+      "quantile_levels": [
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        0.95
+      ],
+      "quantile_count": 6,
+      "min_support_s_min": 20,
+      "shortlist_K": 10,
+      "shortlist_frozen_before_validation": true,
+      "categorical_features_permitted": false,
+      "realized_pool_cardinality": null
+    },
+    "cart_generator": {
+      "fit_partition": "candidate_fit_80pct",
+      "leaf_budget_selection_partition": "training_ranking_20pct",
+      "leaf_budget_selection_metric": "average_precision",
+      "average_precision_formula": "sum_k (Recall_k - Recall_{k-1}) * Precision_k",
+      "candidate_source": "positive_leaf_paths",
+      "tree_retained_as_model": false,
+      "tree_topology_preserved_after_extraction": false,
+      "impurity_criterion": "gini",
+      "max_depth": 4,
+      "min_samples_leaf": 50,
+      "min_samples_split": 100,
+      "max_features": null,
+      "random_state": "derived_from_seed",
+      "leaf_budget_candidate_grid": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        25,
+        30
+      ],
+      "leaf_budget_search_strategy": "argmax_average_precision_ties_to_smallest_b",
+      "path_truncation_to_rule_max_literals": null,
+      "reported_pool_cardinality_balanced": null,
+      "reported_pool_cardinality_baf": 5
+    },
+    "ranking_and_freeze": {
+      "ranking_partition": "training_ranking_20pct",
+      "shortlists_per_dataset": 4,
+      "shortlist_shared_across_floors_within_objective": true,
+      "shortlist_invariance_test": "sigma_o(S; tau_P=0.60) == sigma_o(S; tau_P=0.75)",
+      "ranking_statistic": "constrained_metric_point_estimate_on_rank_partition",
+      "ranking_statistic_explicit": {
+        "PF/RM (precision floor)": "precision_on_D_rank",
+        "RF/PM (recall floor)": "recall_on_D_rank"
+      },
+      "ranking_statistic_tie_break": "ascending_lexicographic_frozen_rank_index_tuple",
+      "freeze_cardinality": 10,
+      "freeze_is_irreversible": true
+    },
+    "enumeration": {
+      "k_min": 1,
+      "k_max": 4,
+      "source_shortlist_size": 10,
+      "enumeration_is_exhaustive": true,
+      "enumeration_order": "k_1_to_4; within_k_lexicographic_by_frozen_rank_index",
+      "family_size_M_main": 385,
+      "family_size_asserted_before_metric": true,
+      "metric_base": "C(S)"
+    },
+    "metric_computation": {
+      "precision_numerator": "true_positives_in_C(S)",
+      "precision_denominator": "|C(S)|",
+      "recall_numerator": "true_positives_in_C(S)",
+      "recall_denominator": "actual_fraud_labels_in_sample",
+      "fpr_numerator": "legitimate_records_in_C(S)",
+      "fpr_denominator": "total_legitimate_records",
+      "counts_are_deduplicated": true,
+      "standalone_metric_averaging_permitted": false,
+      "violation_defined_only_when_deployed": true,
+      "violation_value_when_not_deployed": null,
+      "nondeployment_is_failure": false
+    },
+    "policies": {
+      "P1_training_point": {
+        "rank_partition": "training_ranking_20pct",
+        "select_partition": "training_ranking_20pct",
+        "floor_adjustment": 0.0,
+        "certification_applied": false,
+        "certification_n_balanced": 0,
+        "certification_n_chronological": 0
+      },
+      "P2_five_point_margin": {
+        "rank_partition": "training_ranking_20pct",
+        "select_partition": "training_ranking_20pct",
+        "floor_adjustment": 0.05,
+        "certification_applied": false,
+        "certification_n_balanced": 0,
+        "certification_n_chronological": 0
+      },
+      "P3_full_validation_point": {
+        "rank_partition": "full_validation",
+        "select_partition": "full_validation",
+        "floor_adjustment": 0.0,
+        "certification_applied": false,
+        "certification_n_balanced": 0,
+        "certification_n_chronological": 0
+      },
+      "P4_half_validation_certification": {
+        "rank_partition": "training_ranking_20pct",
+        "select_partition": "certified_set",
+        "floor_adjustment": 0.0,
+        "certification_applied": true,
+        "certification_n_balanced": 750,
+        "certification_n_chronological": 500,
+        "random_half_draw_rule": "stratified_on_y",
+        "random_half_substream": "seed_architecture/balanced/random_half"
+      },
+      "P5_full_validation_certification": {
+        "rank_partition": "training_ranking_20pct",
+        "select_partition": "certified_set",
+        "floor_adjustment": 0.0,
+        "certification_applied": true,
+        "certification_n_balanced": 1500,
+        "certification_n_chronological": 1000
+      },
+      "n_policies": 5,
+      "n_grid_combinations_per_dataset": 40,
+      "selection_among_certified": "highest_p_low_then_lowest_lexicographic_frozen_rank_tuple",
+      "identification_contrasts": {
+        "P5_vs_P3": "compound_of_selection_bias_and_shortlist_provenance",
+        "P5_vs_P2": "compound_of_sample_identity_estimator_and_multiplicity",
+        "P5_vs_P4": "isolates_certification_sample_size",
+        "P5_vs_P1": "compound_of_sample_identity_sample_size_and_methodology"
+      }
+    },
+    "balanced_generator": {
+      "prevalence_pi_levels": [
+        0.03,
+        0.07
+      ],
+      "label_flip_eta_levels": [
+        0.0,
+        0.05
+      ],
+      "label_flip_is_independent": true,
+      "score_strength_level_values": {
+        "weak": 1.0,
+        "strong": 2.0
+      },
+      "reason_sensitivity_level_values": {
+        "low": 0.3,
+        "high": 0.6
+      },
+      "nuisance_reason_rate_nu": 0.05,
+      "noise_features_per_dataset": 2,
+      "holdout_degradation_levels": [
+        "absent",
+        "moderate"
+      ],
+      "holdout_degradation_magnitude": {
+        "absent": {
+          "score_mu_scale": 1.0,
+          "noise_sd": 1.0
+        },
+        "moderate": {
+          "score_mu_scale": 0.5,
+          "noise_sd": 2.0
+        }
+      },
+      "reason_topology_levels": [
+        "complementary",
+        "redundant"
+      ],
+      "reason_topology_weighting": "equal",
+      "factorial_cells": 32,
+      "structure_condition_cells": 64,
+      "seeds_per_cell": 75,
+      "total_datasets": 4800,
+      "train_size": 3000,
+      "validation_size": 1500,
+      "holdout_size": 3000,
+      "rows_per_dataset": 7500,
+      "score_feature_count": 5,
+      "reason_code_feature_count": 8,
+      "shift_applied_to": "holdout_score_features_only",
+      "shift_is_exogenous": true,
+      "shift_is_adaptive_attack": false,
+      "labels_unchanged_under_shift": true,
+      "decision_function_unchanged_under_shift": true
+    },
+    "chronological_generator": {
+      "train_months": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "validation_month": 5,
+      "holdout_months": [
+        6,
+        7
+      ],
+      "rows_per_month": 1000,
+      "train_size": 5000,
+      "validation_size": 1000,
+      "holdout_size": 2000,
+      "rows_per_dataset": 8000,
+      "certification_full_n": 1000,
+      "certification_half_n": 500,
+      "total_datasets": 1600,
+      "seeds_per_cell_inferred": 25,
+      "shift_mechanism": "month_indexed_score_attenuation",
+      "shift_severity_by_month": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0,
+        "5": 0.0,
+        "6": 0.25,
+        "7": 0.45
+      },
+      "injected_degradation_array": null,
+      "developed_by_same_team_as_selector": true,
+      "cross_generator_transfer_measured": false
+    },
+    "heldout_evaluation": {
+      "three_outcome_triple": [
+        "D",
+        "V",
+        "A"
+      ],
+      "D_definition": "1[deployed]",
+      "V_definition": "1[constrained_metric < tau | deployed]",
+      "A_definition": "D * (1 - V)",
+      "V_value_when_not_deployed": null,
+      "rows_per_dataset_method_rows": 40,
+      "total_primary_rows": 256000,
+      "secondary_outcomes": [
+        "alert_rate",
+        "false_positive_rate"
+      ]
+    },
+    "aggregation_and_inference": {
+      "cell_definition": [
+        "generator",
+        "pool",
+        "floor"
+      ],
+      "n_cells": 16,
+      "cell_weighting": "equal",
+      "bootstrap_cluster_unit": "complete_factorial_cell",
+      "bootstrap_resample_count": 10000,
+      "bootstrap_interval_type": "percentile",
+      "bootstrap_seed_substream": "seed_architecture/cluster_bootstrap",
+      "significance_testing_over_simulations": false,
+      "inference_claims_status": "descriptive",
+      "post_hoc_change_disclosed": true,
+      "reported_cells_below_zero_vs_point_full": "14/16",
+      "reported_cells_below_zero_vs_margin": "14/16",
+      "reported_cells_below_zero_vs_half_cert": "0/16",
+      "reported_cells_above_zero_vs_half_cert": "16/16"
+    },
+    "validation_size_sweep": {
+      "n_settings": 4,
+      "settings_definition": "two_reason_code_structures_x_prevalence_0.03_and_0.07",
+      "stable_setting_fixed_levels": {
+        "label_flip_eta": 0.0,
+        "score_strength_level": "strong",
+        "reason_sensitivity_level": "high",
+        "holdout_degradation": "absent",
+        "shift_mechanism": "none"
+      },
+      "replicates_per_setting": 100,
+      "total_datasets": 400,
+      "validation_sizes": [
+        1500,
+        15000,
+        150000
+      ],
+      "holdout_rows": 100000,
+      "methods_compared": [
+        "full_validation_point_selection",
+        "simultaneous_certification"
+      ],
+      "shortlist_preserved_across_n_V": true,
+      "total_sweep_rows": 19200,
+      "denominator_for_reported_rates": 3200
+    },
+    "baf_case_study": {
+      "dev_months": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "validation_month": 6,
+      "test_month": 7,
+      "dev_fit_fraction": 0.8,
+      "dev_rank_fraction": 0.2,
+      "candidate_pool_family": "CART_positive_leaf_paths",
+      "reported_pool_cardinality": 5,
+      "objective": "maximize_recall",
+      "constraint_metric": "false_positive_rate",
+      "constraint_threshold": 0.05,
+      "constraint_direction": "upper",
+      "baf_family_size": 30,
+      "baf_multiplicity_correction": "bonferroni_union_bound_at_M=30",
+      "baf_alpha_star": 0.0016666666666666668,
+      "baf_validation_negatives_N_neg_implied_at_X_0": 17287,
+      "baf_validation_sample_is_subsampled": true,
+      "baf_test_row_count_class": "on the order of 1.25e5",
+      "fpr_margin": 0.01,
+      "fpr_margin_applied_to": "point_estimate",
+      "policies_compared": [
+        "training_point",
+        "one_point_margin",
+        "full_validation_point",
+        "full_validation_certificate"
+      ],
+      "is_independent_replication": false,
+      "is_efficacy_evidence": false,
+      "interpretation": "candidate_coverage_diagnostic"
+    },
+    "population_reference_diagnostic": {
+      "certificates_sampled_per_stratum": 5,
+      "total_portfolios_sampled": 999,
+      "n_dgp_conditions": 32,
+      "fresh_examples_per_condition": 250000,
+      "reference_interval_sidedness": "two_sided",
+      "reference_interval_level": 0.95,
+      "reported_counts": {
+        "below": 998,
+        "overlap": 1,
+        "above": 0
+      },
+      "sampling_frame_ceiling": 1280,
+      "is_post_hoc": true,
+      "is_confirmatory": false,
+      "uses_author_generator_helper": true,
+      "samples_only_deployed_certificates": true
+    },
+    "audit_and_reproducibility": {
+      "structural_audit_recomputes_bounds": true,
+      "audit_shares_generator_helpers": true,
+      "audit_shares_metric_helpers": true,
+      "separate_rule_parser_exists": true,
+      "environment_lock_required": true,
+      "checksum_algorithm": "sha256",
+      "artifact_bundle_contents": [
+        "frozen_design_protocol",
+        "source_files",
+        "environment_lock",
+        "seed_level_outcomes",
+        "summaries",
+        "condition_cluster_bootstrap_contrasts",
+        "structural_audit"
+      ],
+      "baf_artifacts_included": [
+        "aggregate_results",
+        "source_checksum",
+        "environment_record",
+        "bound_audit"
+      ],
+      "baf_artifacts_withheld": [
+        "baf_raw_csv",
+        "row_level_rule_expressions"
+      ]
+    },
+    "seed_architecture": {
+      "master_seed": "0x5EED_2026_11_03_PRIMARY",
+      "rng_family": "PCG64",
+      "seed_derivation_function": "SHA-256 of UTF-8 tuple, truncate to 128 bits, feed PCG64",
+      "seed_derivation_tuple": [
+        "generator_id",
+        "structure",
+        "condition_id",
+        "replicate_index",
+        "site_id"
+      ],
+      "site_id_values": [
+        "generate_rows",
+        "label_flip",
+        "dev_split",
+        "half_val_split",
+        "bootstrap_resample",
+        "diagnostic_holdout"
+      ],
+      "substream_per_stochastic_site": true,
+      "L1_conceptual_reproducible": true,
+      "L2_statistical_reproducible": true,
+      "L3_numeric_reproducible_without_artifacts": false
+    },
+    "network_architecture": {
+      "neural_network_present": false,
+      "architectural_objects": {
+        "A_cart_positive_leaf_generator": {
+          "type": "supervised_recursive_partitioning_tree",
+          "used_as": "candidate_generator_not_deployed_model",
+          "topology_retained_after_extraction": false
+        },
+        "B_readable_conjunction_generator": {
+          "type": "hand_specified_hypothesis_family",
+          "literal_max": 2,
+          "threshold_placement": "training_quantiles",
+          "min_support": 20
+        },
+        "C_bounded_or_portfolio": {
+          "type": "bounded_disjunctive_normal_form",
+          "rules_max": 4,
+          "literals_per_rule_max": 2,
+          "total_literals_max": 8,
+          "combiner": "set_union",
+          "deduplication": true
+        },
+        "D_evaluation_pipeline": {
+          "type": "four_stage_pipeline_with_information_barriers",
+          "barriers": 3
+        },
+        "E_finite_family_certificate": {
+          "type": "multiple_testing_gate",
+          "bound_family": "clopper_pearson_exact",
+          "correction": "bonferroni_union_bound",
+          "family_size_M_main": 385,
+          "family_size_M_baf": 30,
+          "alpha": 0.05,
+          "abstention_output": true
+        },
+        "F_synthetic_data_generator": {
+          "type": "latent_generative_process_with_exogenous_shift",
+          "feature_classes": [
+            "continuous_score_like",
+            "binary_reason_code_like"
+          ],
+          "topologies": [
+            "complementary",
+            "redundant"
+          ],
+          "shift_applied_to": "holdout_features_only"
+        }
+      },
+      "neural_family_parameters_declared_absent": {
+        "mlp": null,
+        "feedforward": null,
+        "convolutional": null,
+        "recurrent": null,
+        "lstm": null,
+        "gru": null,
+        "attention": null,
+        "transformer": null,
+        "embedding_table": null,
+        "autoencoder": null,
+        "graph_neural_network": null,
+        "message_passing": null
+      }
+    },
+    "network_training": {
+      "gradient_based_training_present": false,
+      "only_fitting_procedure": "cart_fit"
+    },
+    "llm_provenance": {
+      "llm_in_methodological_computational_path": false,
+      "tool_name_family": "OpenAI Codex",
+      "product_url": "https://openai.com/codex",
+      "access_date": "2026-10-20",
+      "declared_task_classes": [
+        "code_writing_and_debugging",
+        "simulation_code",
+        "analysis_scripts",
+        "literature_reference_suggestions",
+        "abstract_draft",
+        "language_editing",
+        "latex_figure_code"
+      ],
+      "authors_designed_research": true,
+      "authors_reviewed_results": true,
+      "literature_suggestions_author_verified": true,
+      "llm_settings": {
+        "model_version": null,
+        "interface_or_api": null,
+        "temperature": null,
+        "seed": null,
+        "system_prompt": null
+      },
+      "llm_credentials": {
+        "api_key_in_paper": null,
+        "api_key_literal_committed": false,
+        "credentials_in_artifact_bundle_permitted": false
+      },
+      "llm_configuration_reproducible_from_paper": false
+    },
+    "prompt_templates": {
+      "_tier": "S3_reconstructed_disclosure_only",
+      "_operates_in_computational_path": false,
+      "code_assist": "You are assisting with a research replication. Task: {task}. Constraints: (1) the deployed model is a bounded disjunctive normal form of at most {k_max} rules of at most 2 literals each; (2) precision and recall MUST be computed on the unique union C(S), never averaged over standalone rules; (3) certification uses an exact one-sided Clopper-Pearson bound at level {alpha_star:.3e} with clique-aware multiplicity correction; (4) do not introduce gradient training or any neural component. Return code plus a one-line justification.",
+      "literature_suggestion": "Suggest candidate references for the topic: {topic}. Return title, authors, venue, year, and DOI or arXiv id for each. Flag explicitly any item you are not certain exists. Do not assert existence unless confident; the human verifies each.",
+      "abstract_draft": "Draft a 200-250 word abstract. Mandatory content: state that results are conditional on the specified synthetic generators; state that no estimate is made for real transaction populations; state that the certificate assumes exchangeability and does not correct for shift; do not claim a new general risk-control principle. Return plain prose.",
+      "language_edit": "Edit the following passage for clarity, register, and grammar. Preserve all technical content, variable names, numeric values, and hedging language. Do not add claims, do not remove caveats, do not strengthen conditional statements. Passage: {passage}",
+      "figure_latex": "Produce LaTeX for {figure_id}. Specification: {spec}. Values plotted must come from the supplied study results; do not invent, interpolate, or smooth any coordinate. Return a compilable snippet plus a caption that states the aggregation level for each plotted point.",
+      "disclosure_log_entry": "Record a provenance entry. Fields: tool={tool}; version={version}; date={date}; task_class={task_class}; artifact={artifact}; disposition={disposition}; reviewer={reviewer}. Do not infer any field that is not supplied; write UNKNOWN instead."
+    },
+    "plot_construction": {
+      "figure_1_workflow": {
+        "type": "horizontal_four_step_pipeline_diagram",
+        "box_labels": [
+          "Candidate fit and rule generation",
+          "Training-only ranking / freeze top 10",
+          "Independent validation / certify 385 portfolios",
+          "Deploy if certified; measure on held-out data"
+        ]
+      },
+      "figure_2_tradeoff": {
+        "type": "two_panel_scatter",
+        "panels": [
+          "Balanced generator",
+          "Chronological generator"
+        ],
+        "x_axis_label": "Deployment rate (%)",
+        "x_axis_limits": [
+          0,
+          100
+        ],
+        "y_axis_label": "Floor violation among deployed (%)",
+        "y_axis_limits": [
+          0,
+          100
+        ],
+        "series_labels": [
+          "Train point",
+          "+0.05 margin",
+          "Full-val point",
+          "Half cert",
+          "Full cert"
+        ],
+        "aggregation_per_point": "equal_cell_average_over_2_pools_x_4_floors",
+        "coordinates_must_not_be_interpolated": true
+      },
+      "placeholders_are_the_spec": true
+    },
+    "methodological_notes": {
+      "N01_union_is_the_measurement_core": "Compound metrics are computed on the unique union C(S). Naive per-rule summing double-counts overlap and corrupts every headline contrast without raising any error.",
+      "N02_trials_differ_by_metric": "Precision uses alerts as trials; recall uses actual fraud labels; FPR uses negatives. The trial counts differ for the same portfolio.",
+      "N03_certificate_is_conservative_by_construction": "Exactness plus Bonferroni over 385 hypotheses yields a bound far tighter than asymptotic alternatives would give at these sparse counts; low deployment is engineered, not anomalous.",
+      "N04_abstention_is_not_failure": "The certified set may be empty. Nondeployment is recorded as undefined on the violation slot, never as a failure.",
+      "N05_three_outcome_decomposition_is_minimal": "Deployment, conditional violation, and all-case attainment form a coherent triple; any two-outcome compression makes a conservative policy appear either flawless or useless.",
+      "N06_exchangeability_is_violated_in_the_primary_arm": "Shift is injected into holdout features only, so a valid certificate can coexist with later violations. This is the study's finding, not a defect.",
+      "N07_sweep_is_the_only_exchangeable_arm": "The validation-size sweep draws its holdout from the same stable mechanism, so it is the only place the certificate's guarantee is operative.",
+      "N08_chronological_generator_must_not_double_count_shift": "Drift is the temporal ordering. Injecting a separate degradation array on top over-produces violations.",
+      "N09_family_size_is_a_design_lever": "M=385 follows from K=10 and k_max=4. Shrinking either tightens the bound at fixed n_V and raises deployment; the paper does not explore this lever.",
+      "N10_no_evasion_modelling": "Degradation is exogenous. There is no raw-action-to-feature map, so editing generated features would grant unjustified attacker control.",
+      "N11_baf_is_a_coverage_diagnostic": "Five positive CART paths, nonbinding FPR cap, recall below 1%. This measures candidate coverage for one split, not practical capture utility.",
+      "N12_diagnostic_conditions_on_passing_the_bound": "The 999-portfolio check samples only deployed certificates and reuses the author helper; it is non-confirmatory.",
+      "N13_assumptions_do_the_work": "The certificate's validity rests on independence, exchangeability, and a pre-frozen family. None of the three survives arbitrary shift.",
+      "N14_only_one_clean_contrast": "Of the four P5-vs-comparator contrasts, only P5 vs P4 (certification sample size) isolates a single factor. P5 vs P3, P5 vs P2, and P5 vs P1 each compound two or three factors. Treat them as compound evidence, not as single-factor identifications."
+    },
+    "assumption_surface": {
+      "certification_examples_independent": true,
+      "certification_examples_exchangeable": true,
+      "candidate_family_pre_frozen": true,
+      "exchangeability_holds_in_primary_factorial": false,
+      "exchangeability_holds_in_validation_size_sweep": true,
+      "generators_calibrated_to_representative_logs": false,
+      "bootstrap_summarizes_within_design_only": true
+    },
+    "verification_targets": {
+      "count_to_rate_identity": [
+        {
+          "count": 1962,
+          "denominator": 3200,
+          "reported_pct": 61.3,
+          "tolerance_pp": 0.05
+        },
+        {
+          "count": 2887,
+          "denominator": 3200,
+          "reported_pct": 90.2,
+          "tolerance_pp": 0.05
+        },
+        {
+          "count": 2961,
+          "denominator": 3200,
+          "reported_pct": 92.5,
+          "tolerance_pp": 0.05
+        }
+      ],
+      "sweep_deployment_cert_full": {
+        "target": [
+          61.3,
+          90.2,
+          92.5
+        ],
+        "tolerance_pp": 0.1,
+        "method": "round(100*count/3200, 1)",
+        "source": "Table I"
+      },
+      "sweep_deployment_point_full": {
+        "target": [
+          97.5,
+          96.7,
+          95.9
+        ],
+        "tolerance_pp": 0.1,
+        "source": "Table I"
+      },
+      "sweep_conditional_violation_point_full": {
+        "target": [
+          20.6,
+          9.9,
+          4.5
+        ],
+        "tolerance_pp": 0.1,
+        "source": "Table I"
+      },
+      "sweep_certification_violations": {
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "source": "Table I"
+      },
+      "delta_deploy_vs_point_full": {
+        "target": -31.7,
+        "tolerance_pp": 0.1
+      },
+      "delta_all_case_vs_point_full": {
+        "target": 3.0,
+        "tolerance_pp": 0.1
+      },
+      "delta_violation_vs_point_full": {
+        "target": -29.1,
+        "tolerance_pp": 0.1
+      },
+      "delta_deploy_vs_margin": {
+        "target": -29.4,
+        "tolerance_pp": 0.1
+      },
+      "delta_all_case_vs_margin": {
+        "target": -2.4,
+        "tolerance_pp": 0.1
+      },
+      "delta_violation_vs_margin": {
+        "target": -22.2,
+        "tolerance_pp": 0.1
+      },
+      "delta_deploy_vs_half_cert": {
+        "target": 17.1,
+        "tolerance_pp": 0.1
+      },
+      "delta_all_case_vs_half_cert": {
+        "target": 12.2,
+        "tolerance_pp": 0.1
+      },
+      "delta_violation_vs_half_cert": {
+        "target": 3.1,
+        "tolerance_pp": 0.1
+      },
+      "baf_test_recall_pct": {
+        "target": [
+          0.91,
+          0.91,
+          0.77,
+          0.91
+        ],
+        "tolerance_pp": 0.02,
+        "source": "Table IV"
+      },
+      "baf_test_fpr_pct": {
+        "target": [
+          0.0147,
+          0.0147,
+          0.0157,
+          0.0147
+        ],
+        "tolerance_pp": 0.0005,
+        "source": "Table IV"
+      },
+      "baf_test_precision_pct": {
+        "target": [
+          48.15,
+          48.15,
+          42.31,
+          48.15
+        ],
+        "tolerance_pp": 0.05,
+        "source": "Table IV"
+      },
+      "baf_certified_fpr_upper_bound_pct": {
+        "target": 0.037,
+        "tolerance_pp": 0.001,
+        "source": "§V-D"
+      },
+      "diagnostic_counts": {
+        "target": [
+          998,
+          1,
+          0
+        ],
+        "source": "§V-C"
+      },
+      "family_size_main": {
+        "target": 385,
+        "tolerance": 0
+      },
+      "family_size_baf": {
+        "target": 30,
+        "tolerance": 0
+      },
+      "alpha_star_main": {
+        "target": 0.00012987012987012987,
+        "tolerance": 1e-18
+      },
+      "alpha_star_baf": {
+        "target": 0.0016666666666666668,
+        "tolerance": 1e-18
+      }
+    },
+    "blocking_assertions": {
+      "primary_row_reconciliation": {
+        "balanced_datasets": 4800,
+        "chronological_datasets": 1600,
+        "total_datasets": 6400,
+        "method_rows_per_dataset": 40,
+        "total_primary_rows": 256000
+      },
+      "sweep_row_reconciliation": {
+        "datasets": 400,
+        "methods": 2,
+        "pools": 2,
+        "floors": 4,
+        "validation_sizes": 3,
+        "total_rows": 19200,
+        "denominator": 3200
+      },
+      "part_month_consistency": {
+        "train": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "val": [
+          5
+        ],
+        "holdout": [
+          6,
+          7
+        ]
+      },
+      "categorical_values": {
+        "structure": [
+          "complementary",
+          "redundant"
+        ],
+        "prevalence_pi": [
+          0.03,
+          0.07
+        ],
+        "label_flip_eta": [
+          0.0,
+          0.05
+        ],
+        "score_strength_level": [
+          "strong",
+          "weak"
+        ],
+        "reason_sensitivity_level": [
+          "high",
+          "low"
+        ],
+        "holdout_degradation": [
+          "absent",
+          "moderate"
+        ],
+        "part": [
+          "holdout",
+          "train",
+          "val"
+        ]
+      },
+      "idempotence_test": {
+        "statement": "UnionEvaluate(S ∪ {r}) == UnionEvaluate(S) for all S, r",
+        "run_on_every_dataset": true
+      },
+      "partition_disjointness": {
+        "statement": "fit ∩ rank ∩ cert ∩ test = ∅ ; union == dataset",
+        "run_on_every_dataset": true
+      }
+    },
+    "declared_exclusions": {
+      "neural_network_component": false,
+      "gradient_based_training": false,
+      "evasion_model": false,
+      "adaptive_attacker": false,
+      "delayed_labels_model": false,
+      "selective_feedback_model": false,
+      "production_detector": false,
+      "reusable_holdout_implemented": false,
+      "weighted_conformal_implemented": false,
+      "full_learn_then_test_framework_implemented": false,
+      "fixed_sequence_testing_implemented": false,
+      "importance_weighted_certification_implemented": false,
+      "head_to_head_against_prior_art": false,
+      "subgroup_impact_measured": false,
+      "operational_deployment_evaluated": false,
+      "real_transaction_population_estimate": false,
+      "robustness_to_arbitrary_distribution_shift": false
+    }
+  }
+}

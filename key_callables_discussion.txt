@@ -1,0 +1,389 @@
+## Key callables, Tasks 1 to 24
+
+This document discusses the 24 final task orchestrators of the research pipeline in the `selection_aware_certification_of_client_constrained_fraud_rule_portfolios_draft.ipynb` notebook, one per task, in notebook order. Each task cell ends in one orchestrator, `run_task_N`, which validates its boundary arguments, calls the task's three step callables in their fixed order, writes the task's artifacts with SHA-256 digests taken at write time, and returns a result mapping with its stage certificate. Task 16's `run_task_16` is the top-level orchestrator of the primary pipeline: it runs the Task 1–13 primitives for each dataset, pool, objective and floor. Task 17 drives it across the full factorial, and Task 19 is the orchestrator of the robustness analyses.
+
+Step callables and private helpers are described inside their parent task, not counted separately.
+
+Python implementation author: **CS Chirinda**.
+
+**Sources.** Each entry is taken from the orchestrator's signature and documented contract, from the step callables it calls, and from the notebook's study configuration `STUDY_CONFIG`. The methodological standard is the paper, Rishabh Pande and Yu Zeng (2026), *Selection-Aware Certification of Client-Constrained Fraud Rule Portfolios Under Synthetic Distribution Shift* (the `latex_context.txt`). Quotations come from that source; its numbered equations are the OR strategy (1) and the two client objectives (2) and (3).
+
+**How the 24 tasks fit together.** The paper selects bounded OR portfolios of fraud rules under a client floor and compares point-estimate selection, a fixed safety margin and exact one-sided Clopper–Pearson certification with a Bonferroni correction. The pipeline is a chain of sealed stages; a stage runs only when its predecessors' certificates are present and unmodified:
+
+- Tasks 1–4: input validation and the configuration gate, cleansing and leakage-free features, the seed architecture and environment lock, and the sealed protocol.
+- Tasks 5–9: the development and validation partitions, the readable and CART candidate pools, the training-only top-10 shortlist, and the 385-portfolio family with its multiplicity level.
+- Tasks 10–13: union metrics, exact certification bounds, the five selection policies and the single held-out evaluation.
+- Tasks 14–15: equal-cell aggregation and the condition-cluster bootstrap.
+- Tasks 16–18: the primary orchestrator, the 6,400-dataset factorial and the BAF Base arm.
+- Tasks 19–21: the robustness orchestrator, the validation-size sweep with the population-reference diagnostic, and the structural audit.
+- Tasks 22–24: the sealed artifact bundle, the verification against the paper's targets, and the AI-provenance disclosure.
+
+**Format of each entry.** Inputs, Process, Outputs, Transformation (how input data become output data), Research role (the element of the paper the callable implements, with a quotation), and Equations.
+
+**Notation.** Record $i$ with features $x_{i}$ and observed label $y_{i}$; rule $r_{j}$ with matched set $C_{j}$; portfolio $S$ with alert set $C(S)$; floors $\tau_{P}$ and $\tau_{R}$; family size $M$; Bonferroni level $\alpha^{\ast}=0.05/M$. The core of the study is the OR strategy (1), whose metrics are computed on the unique union:
+
+$$
+h_{S}(x_{i})=\bigvee_{r_{j}\in S} r_{j}(x_{i}),\qquad C(S)=\lbrace i : h_{S}(x_{i})=1\rbrace=\bigcup_{r_{j}\in S} C_{j}.
+$$
+
+**Data boundary.** The published figures the code compares against are target values held in `STUDY_CONFIG`, never values an orchestrator returns as computed. The two synthetic generators are re-specified from the paper, so synthetic results are reported as re-specified, not as verified author results. The BAF rows are not redistributed. No orchestrator contains a neural model or a large language model.
+
+### Task 1 — `run_task_1`
+
+- **Inputs**: `raw_paths` (keys `bal_raw`, `chrono_raw`, `baf_raw`), `config`, `baf_release_metadata` (release identifier, checksum, row count), `output_dir`.
+- **Process**: calls `validate_raw_inputs_task_1` (Parquet schemas read from metadata before loading, keys, row totals), `validate_categorical_domains_task_1` (factor domains, factorial witnesses, month-to-part agreement) and `run_config_gate_task_1` (arithmetic identities recomputed from primitive inputs, the tiered GapRegister); appends one row per witness to the validation log.
+- **Outputs**: `gate_passed`, `raw_validation`, `categorical_validation`, `config_gate`, `chrono_factorial_structure`, `validation_log_sha256`, `gap_register_hash`; `task_1_certificate.json` is written only after all three steps succeed.
+- **Transformation**: raw files and the configuration become a hashed, append-only validation log, a hashed GapRegister and a pass/fail gate.
+- **Research role**: checks the design the paper states: "75 seeds per structure-condition cell, for 4,800 datasets", each with "3,000 training, 1,500 validation, and 3,000 held-out examples", and "1,600 datasets" in the chronological arm.
+- **Equations**: two of the identities the gate recomputes:
+
+$$
+\sum_{k=1}^{4}\binom{10}{k}=10+45+120+210=385,\qquad 6400\times 40=256000.
+$$
+
+- **Implementation distinction**: the chronological factorial layout is enumerated and recorded as observed data (64 cells by 25 or 32 by 50), never chosen from arithmetic; `task_1_certificate.json` is not written if any witness fails.
+
+### Task 2 — `run_task_2`
+
+- **Inputs**: `frames` (the three raw frames), `config`, `output_dir`, `task_1_result`, `baf_fit_mask` (BAF development fit rows).
+- **Process**: runs Step 1, Step 3, Step 2 in that order: `cleanse_and_normalize_task_2` enforces dtypes, category levels, column-name hygiene and the BAF `-1` sentinels; `encode_baf_and_validate_partitions_task_2` fits the ordinal map for the five BAF categoricals on the fit partition only and rechecks partition tags; `freeze_feature_matrices_task_2` drops the leakage columns and freezes one feature matrix per dataset. Step 3 precedes Step 2 because the BAF matrix needs the encoded columns.
+- **Outputs**: `frames`, `matrices`, `assertion_ledger`, `cleansing_report`, `encoding_map`, `encoding_map_hash`, `certificate` with the SHA-256 of four JSON artifacts.
+- **Transformation**: raw frames become typed frames and leakage-free feature matrices, with zero row deltas proven.
+- **Research role**: protects the paper's information barrier: the candidate rules see only features, never labels, partition tags or generator factors, and "Neither generator is fitted to customer or production data."
+- **Equations**: the frozen feature set of a synthetic dataset, and the zero-delta condition:
+
+$$
+\mathcal{F}=\lbrace \mathrm{score}1,\dots,\mathrm{score}5\rbrace\cup\lbrace \mathrm{reason}1,\dots,\mathrm{reason}8\rbrace,\qquad n^{\mathrm{after}}-n^{\mathrm{before}}=0.
+$$
+
+- **Implementation distinction**: unseen BAF category levels receive a reserved code distinct from the `-1` sentinel, and the ordinal map learned on the fit partition is applied unchanged to rank, validation and holdout.
+
+### Task 3 — `run_task_3`
+
+- **Inputs**: `raw_paths`, `config`, `output_dir`, `task_1_output` (with `gate_passed` True), `half_split_decision` (`exact_stratified_halves` or `row_local_hash_membership`).
+- **Process**: `lock_environment_task_3` writes and hashes `environment_lock.txt` (interpreter, libraries, word size, endianness); `build_seed_ledger_task_3` derives one PCG64 substream per stochastic site from the master seed and a stable derivation tuple and proves the seeds collision-free; `prove_determinism_task_3` re-derives the development split and the half-validation split; `adjudicate_half_split_task_3` records the single chosen half-split contract (GA-14).
+- **Outputs**: `master_seed`, `environment_lock`, `seed_ledger` (path, digest, row counts, `collision_free`), `proofs`, `half_split`, `ga14_half_split_decision`, `adjudication_record`, the certificate path and digest.
+- **Transformation**: the configuration and the live runtime become a hashed lock file, a hashed seed ledger and executed determinism proofs.
+- **Research role**: supplies the deterministic random-number architecture the reproduction needs; the paper states only that "each training sample is deterministically divided" and records its "environment lock" in the artifact bundle.
+- **Equations**: every site seed is the first 128 bits, read as a big-endian integer, of the SHA-256 of the canonical tuple of master seed $s_{0}$, generator, structure, condition, replicate and site, so changing one dimension cannot move another:
+
+$$
+s_{\mathrm{site}}=\left\lfloor\frac{\mathrm{SHA256}\left(s_{0}\mid\mathrm{generator}\mid\mathrm{structure}\mid\mathrm{condition}\mid\mathrm{replicate}\mid\mathrm{site}\right)}{2^{128}}\right\rfloor,\qquad \mathrm{Generator}\left(\mathrm{PCG64}(s_{\mathrm{site}})\right).
+$$
+
+- **Implementation distinction**: exactly one half-split contract is adopted and recorded as GA-14 before the seal; the two incompatible properties are never both asserted.
+
+### Task 4 — `run_task_4`
+
+- **Inputs**: `config`, `task_1_output`, `task_3_output`, `cleansing_report`, `output_dir`.
+- **Process**: `execute_config_gate_task_4` re-runs every blocking configuration check as live code; `assert_protocol_guards_task_4` checks absence guards, arm-scoped family sizes, the floor and cap verdict keys, the four boundary conventions and the pre-seal checklist; `seal_protocol_task_4` canonicalizes the frozen configuration, GapRegister, environment lock, cleansing report and assertion ledger, hashes them and writes `sealed_protocol.json`, `protocol_hash.txt` and `run_state.json`.
+- **Outputs**: `config_gate`, `protocol_guards`, `seal`, `protocol_hash`, `immutable`.
+- **Transformation**: the reconciled configuration becomes one immutable, hashed protocol; a second seal into the same directory is refused.
+- **Research role**: implements the paper's pre-commitment: the "frozen design protocol" and "a candidate family frozen before certification".
+- **Equations**: the two multiplicity levels the seal fixes, from exact rational arithmetic:
+
+$$
+\alpha_{\mathrm{main}}^{\ast}=\frac{0.05}{385}=\frac{1}{7700},\qquad \alpha_{\mathrm{BAF}}^{\ast}=\frac{0.05}{30}=\frac{1}{600}.
+$$
+
+- **Implementation distinction**: any later change to a sealed input is a logged protocol defect that needs a new, explicitly versioned protocol; the sealed copy is never edited.
+
+### Task 5 — `run_task_5`
+
+- **Inputs**: `datasets` (entries with `dataset_id`, `generator_id`, `frame`, `dev_split_seed`, `half_val_seed`), `config`, `output_dir`, `half_split_decision`, `expected_total_datasets`, `task_1_output`, `task_3_output`, `task_4_output` (with `seal['sealed']` True).
+- **Process**: per dataset, `build_dev_split_task_5` makes the deterministic 80/20 candidate-fit/rank split; `build_val_halves_task_5` builds the validation halves twice and requires the same result; `certify_partitions_task_5` checks disjointness and exhaustiveness of the six partitions; `aggregate_partition_certificates_task_5` aggregates the ledger.
+- **Outputs**: `certificates`, `disjointness_ledger`, `disjointness_aggregate`, the NPZ of sorted int64 partition arrays and the certificate JSON with their digests, `half_split_decision`, `upstream_task_4_protocol_hash`.
+- **Transformation**: each dataset's rows become six certified index sets; the holdout checksum is sealed without reading holdout labels.
+- **Research role**: implements "Before validation, each training sample is deterministically divided into candidate-fit (80%) and ranking (20%) partitions", and the half sample that "reserves a random half of validation for certification".
+- **Equations**: with candidate-fit $F$, rank $K$, validation $V=V_{1}\cup V_{2}$ and holdout $H$:
+
+$$
+F\cup K\cup V\cup H=\lbrace 1,\dots,n\rbrace,\qquad F\cap K=F\cap V=F\cap H=K\cap V=K\cap H=V\cap H=V_{1}\cap V_{2}=\emptyset.
+$$
+
+- **Implementation distinction**: the half-validation split is derived twice and a difference raises `RuntimeError`; dataset identifiers must also be unique in string form.
+
+### Task 6 — `run_task_6`
+
+- **Inputs**: `datasets` (frame, `fit_indices`, numeric, reason and feature columns), `config`, `output_dir`, `expected_dataset_ids`, `task_1_output`, `task_4_output`, `task_5_output`.
+- **Process**: per dataset, in a deterministic order: `compute_threshold_manifest_task_6` computes fit-only quantile thresholds at the levels 0.50, 0.60, 0.70, 0.80, 0.90 and 0.95; `enumerate_readable_pool_task_6` builds single conditions and two-literal conjunctions on distinct features and deduplicates them by canonical literals; `seal_readable_pool_task_6` re-witnesses fit support and freezes the pool manifest. Enumerated and sealed counts must agree.
+- **Outputs**: `pool` (`"readable"`), per-dataset `threshold_manifest`, `enumerated_pool` and `sealed_pool`, `realized_pool_cardinality`, the cardinality manifest path and hash, `freeze_hashes`, `upstream_hashes`.
+- **Transformation**: candidate-fit rows become a frozen, hashed pool of readable rules; no validation or holdout row is read.
+- **Research role**: implements "The readable pool contains positive single-feature conditions and two-condition conjunctions across distinct features, with numeric thresholds at training quantiles and minimum support of 20."
+- **Equations**: a numeric literal and the support floor, both on $F$ only:
+
+$$
+r_{j}(x)=\mathbb{1}\left[x_{k}\geq t_{k,q}\right],\quad t_{k,q}=Q_{q}\left(x_{k}\mid F\right),\qquad \left\lvert C_{j}\cap F\right\rvert\geq 20.
+$$
+
+- **Implementation distinction**: datasets are processed in a deterministic sort order, and a regeneration must reproduce the frozen pool hash.
+
+### Task 7 — `run_task_7`
+
+- **Inputs**: `dataset` (frame, `fit_indices`, `rank_indices`, `feature_columns`, `seed_ledger`, `is_baf`), `config`, `output_dir`, optional `task_2_output`, `task_3_output`, `task_6_output` (hashed for provenance only).
+- **Process**: `fit_cart_grid_task_7` fits one tree per sealed leaf budget (4, 6, 8, 10, 12, 16, 20, 25, 30) on candidate-fit rows with its own substream; `select_cart_leaf_budget_task_7` scores each tree by average precision on the rank partition and breaks ties by the smallest budget, cross-checked through an independent route; `extract_cart_paths_task_7` keeps positive root-to-leaf paths with fit support of at least 20 and discards the tree.
+- **Outputs**: `budget_diagnostics`, `ap_by_budget`, `selected_budget`, `ap_crosscheck_max_residual`, extracted, dropped and retained counts, `rules`, `tree_discarded`, `baf_achieved_count_residual_vs_5`, the manifest path and digest.
+- **Transformation**: a grid of fitted trees becomes one frozen list of path rules; no fitted tree leaves the function.
+- **Research role**: implements "The CART pool is fit on the candidate-fit partition; its leaf budget is selected by average precision on the ranking partition, and positive-leaf paths form the candidates."
+- **Equations**: average precision over the ranked thresholds $k$, with recall $R_{k}$ and precision $P_{k}$, and the selected budget:
+
+$$
+\mathrm{AP}=\sum_{k}\left(R_{k}-R_{k-1}\right)P_{k},\qquad b^{\ast}=\min\left\lbrace b : \mathrm{AP}(b)=\max_{b'}\mathrm{AP}(b')\right\rbrace.
+$$
+
+- **Implementation distinction**: the BAF path count is an observed result reported as a residual against the paper's five; the CART hyperparameters are never retuned to force it.
+
+### Task 8 — `run_task_8`
+
+- **Inputs**: `datasets` (frame, `rank_indices`, `pool_rules`), `config`, `output_dir`, `expected_dataset_ids`, `task_1_output`, `task_6_output`, `task_7_output`.
+- **Process**: `compute_ranking_statistics_task_8` evaluates each candidate's objective statistic on the rank partition for both pools and both objectives; `rank_and_freeze_shortlist_task_8` sorts in the declared direction, breaks ties by the canonical literal tuple and keeps the top 10 (or the realized pool size if smaller); `freeze_shortlists_task_8` serializes, parses with the benchmark grammar, reserializes and requires a stable hash, and checks floor invariance.
+- **Outputs**: `task` (8), per-dataset `shortlist_hashes`, `k_realized`, `frozen_rank_mapping`, `floor_invariance_pass`, `round_trip_hash_equal`, `n_datasets`, `n_shortlists`, `shortlist_manifest_path`, `upstream_hashes`.
+- **Transformation**: two candidate pools become four frozen, hashed shortlists per dataset (two pools by two objectives).
+- **Research role**: implements "For each pool and objective, candidates are ranked on the ranking partition and the top 10 are frozen", the commitment made before any certification sample is read.
+- **Equations**: the shortlist is the first ten candidates of the ranked pool, with rank statistic $g$ computed on $K$:
+
+$$
+L=\left(r_{(1)},\dots,r_{(10)}\right),\qquad g\left(r_{(1)}\mid K\right)\geq g\left(r_{(2)}\mid K\right)\geq\dots\geq g\left(r_{(10)}\mid K\right).
+$$
+
+- **Implementation distinction**: a pool smaller than ten gives a shorter shortlist, recorded as `k_realized`, without changing the registered multiplicity level.
+
+### Task 9 — `run_task_9`
+
+- **Inputs**: `rule_ids` (one frozen shortlist), keyword arguments `dataset_id`, `pool`, `objective`, `arm`, `config`, `output_dir`, `task_1_result`.
+- **Process**: `enumerate_portfolios_task_9` enumerates every subset of sizes one to four in a stable order and writes the immutable order file; `assert_family_size_task_9` recomputes the family size from the realized shortlist and compares it with the enumeration; `freeze_multiplicity_constants_task_9` and `get_arm_multiplicity_task_9` bind the exact family sizes and levels; a starved shortlist is recorded without lowering the registered main level.
+- **Outputs**: `portfolios`, `component_counts`, `realized_total`, `shortlist_size`, the order file and its hash, `family_certificate` (`registered_M`, `realized_family_size`, `identity_pass`, `starved`), `multiplicity_constants`, `arm_multiplicity`, the certificate file and hash.
+- **Transformation**: a shortlist of $K$ rules becomes a hashed family of portfolios and the multiplicity constants that every later bound uses.
+- **Research role**: implements "All exact searches consider nonempty OR portfolios of at most four rules" and the correction "across $M = \sum_{k=1}^{4} \binom{10}{k} = 385$ possible portfolios".
+- **Equations**: realized and registered family sizes:
+
+$$
+M_{\mathrm{realized}}=\sum_{k=1}^{4}\binom{K}{k},\qquad M_{\mathrm{main}}=385\ \text{for every}\ K\leq 10.
+$$
+
+- **Implementation distinction**: a starved family keeps the registered main level $1/7700$; BAF $M=31$ exists only as a declared sensitivity, never as the primary family.
+
+### Task 10 — `run_task_10`
+
+- **Inputs**: `evaluation_bundle` (per-dataset rule masks, labels, partitions and families), `config`.
+- **Process**: `build_rule_mask_cache_task_10` builds a memoized Boolean or packed-bitset mask per rule; `compute_portfolio_union_task_10` forms each portfolio's unique union; `compute_union_events_task_10` derives the confusion quadruple and the metric-specific trial counts; `derive_union_metrics_task_10` computes the point metrics with undefined-denominator flags; every portfolio passes the quadruple identities and the duplicated-rule idempotence check.
+- **Outputs**: `records` keyed by `(dataset_id, partition, portfolio_id)`, and a `certificate` with memo size, family size, evaluated count, idempotence passes, undefined flags and identity passes per dataset.
+- **Transformation**: rule masks and labels become one union-based metric record per portfolio and partition.
+- **Research role**: implements "Each transaction contributes at most once to confusion counts. Precision and recall are calculated on $C(S)$, not by averaging the standalone metrics of selected rules."
+- **Equations**: the union metrics and the idempotence check:
+
+$$
+\mathrm{Precision}(S)=\frac{\left\lvert C(S)\cap Y\right\rvert}{\left\lvert C(S)\right\rvert},\quad \mathrm{Recall}(S)=\frac{\left\lvert C(S)\cap Y\right\rvert}{\left\lvert Y\right\rvert},\qquad C\left(S\cup\lbrace r_{j}\rbrace\right)=C(S)\ \text{for}\ r_{j}\in S.
+$$
+
+- **Implementation distinction**: an empty alert set is a valid input with its undefined denominator flagged, never replaced by zero; a duplicated-rule mismatch halts the run.
+
+### Task 11 — `run_task_11`
+
+- **Inputs**: `union_metrics` (Task 10 records), `config`, `certification_spec` (`direction`, `arm`, `metric`, `threshold`), `grid` (cross-check cases).
+- **Process**: extracts the ordered success and trial counts; dispatches to `compute_lower_bounds_task_11` for floors or `compute_upper_bounds_task_11` for caps at the arm's $\alpha^{\ast}$; runs `cross_validate_bound_routes_task_11` once, comparing the SciPy Beta route with an independent route, including the boundary cases; `emit_certification_verdicts_task_11` emits the verdict rows and flags near-boundary cases for review without changing any verdict.
+- **Outputs**: the echoed specification, `bounds`, `branch_hit_counts`, `flagged_boundary_case_count`, `verdicts`, `verdict_vector`, `family_size`, `cross_validation`.
+- **Transformation**: success and trial counts become exact bounds and a 1/0 certification vector over the family.
+- **Research role**: implements "We calculate a one-sided 95% Clopper--Pearson lower bound for every portfolio" and "A certified portfolio must have a lower bound at least equal to the specified client floor."
+- **Equations**: with $X$ successes in $N$ trials and $B^{-1}(q;a,b)$ the Beta quantile, a floor certifies when $L\geq\tau$ and a cap when $U\leq c$:
+
+$$
+L=\begin{cases}0, & X=0\cr \left(\alpha^{\ast}\right)^{1/N}, & X=N\cr B^{-1}\left(\alpha^{\ast};X,N-X+1\right), & \text{otherwise}\end{cases}\qquad U=\begin{cases}1-\left(\alpha^{\ast}\right)^{1/N}, & X=0\cr 1, & X=N\cr B^{-1}\left(1-\alpha^{\ast};X+1,N-X\right), & \text{otherwise}\end{cases}
+$$
+
+- **Implementation distinction**: near-boundary cases are flagged for review and never change a verdict through an epsilon; because both routes share their inputs, their agreement shows internal consistency only.
+
+### Task 12 — `run_task_12`
+
+- **Inputs**: `evaluation_tables`, `provenance`, `pools`, `floors`, `policies` (exactly the five registered), `selection_rule`, `config`, `output_dir`, and the Task 1, 5, 8, 9 and 10 outputs.
+- **Process**: `apply_point_policies_task_12` runs P1 (training point estimate), P2 (the 0.05 margin on the same ranking data) and P3 (full-validation ranking and selection); `apply_certification_policies_task_12` runs P4 (half-validation) and P5 (full-validation) certification over the training-frozen shortlist; `consolidate_method_rows_task_12` assembles the pre-holdout method rows and checks their schema and count.
+- **Outputs**: `point_policy_outcomes`, `certification_policy_outcomes`, `policy_outcomes`, `method_rows`, `row_count`, the artifact path and digest, `certificate`.
+- **Transformation**: per-portfolio metrics and verdicts become one selected portfolio, or an abstention, per policy, pool, objective and floor.
+- **Research role**: implements the paper's five policies, from "*Training point estimate* selects the best portfolio meeting the client floor on ranking data" to "*Full-validation certification* uses the same frozen shortlist and reserves all validation rows for certification".
+- **Equations**: the primary selection rule under objective (2); an empty feasible set is an authorized abstention:
+
+$$
+\hat{S}=\arg\max_{S\in\mathcal{A}}\widehat{\mathrm{Recall}}(S),\qquad \mathcal{A}=\left\lbrace S\in\mathcal{S} : L_{S}\geq\tau_{P}\right\rbrace,\qquad \mathcal{A}=\emptyset\Rightarrow\text{abstain}.
+$$
+
+- **Implementation distinction**: every policy, the point-estimate ones included, may abstain; the argmax-lower-bound choice is available only as the declared sensitivity through `selection_rule`.
+
+### Task 13 — `run_task_13`
+
+- **Inputs**: `evaluation_bundle` (pre-holdout method rows, sealed holdout and its Task 5 checksum), `config`, `output_dir`.
+- **Process**: `certify_holdout_barrier_task_13` verifies the holdout checksum before the first read; `evaluate_holdout_portfolios_task_13` evaluates each deployed portfolio once through the Task 10 union operator; `build_three_outcome_triple_task_13` emits deployment, violation and attainment; `append_secondary_outcomes_task_13` adds alert rate and false-positive rate on holdout denominators; the barrier is re-run as the closing certificate.
+- **Outputs**: `method_rows`, `quadruple_cache`, `ledger`, `task_13_method_rows.parquet`, `task_13_ledger.json`, and both digests.
+- **Transformation**: selected portfolios become held-out outcome triples; a nondeployment keeps violation `None`, never zero.
+- **Research role**: implements "We separately report (i) deployment rate, (ii) floor-violation rate among deployed portfolios, and (iii) overall floor attainment, where nondeployment is shown separately rather than treated as a deployed failure."
+- **Equations**: for a precision floor, with $m_{H}$ the held-out metric:
+
+$$
+D\in\lbrace 0,1\rbrace,\qquad V=\begin{cases}\mathbb{1}\left[m_{H}(\hat{S})\lt\tau_{P}\right], & D=1\cr \text{undefined}, & D=0\end{cases}\qquad A=D\left(1-V\right)\ \text{with}\ A=0\ \text{when}\ D=0.
+$$
+
+- **Implementation distinction**: the checksum barrier runs both before the first holdout read and as the closing certificate; abstained rows keep their secondary outcomes missing.
+
+### Task 14 — `run_task_14`
+
+- **Inputs**: `method_table` (the Task 13 rows), `config`, `task1_output`, `bootstrap_intervals` (keyed by contrast and cell), `output_dir`.
+- **Process**: `build_cell_registry_task_14` forms and verifies the 16 analytic cells with equal replicate counts; `aggregate_cell_statistics_task_14` computes within-cell statistics first and equal-weight cross-cell means second, with exclusion counts for undefined violations; `compute_contrast_triplets_task_14` forms the three declared contrasts with direction-aware interval counts; the certificate is written as sorted-key JSON.
+- **Outputs**: `task` (14), `cell_registry`, `aggregation`, `contrasts`, `caption` (the equal-cell interpretation), `pass`, `artifact_path`, `artifact_sha256`.
+- **Transformation**: 256,000 method rows become 16 cell statistics and three contrast triplets, compared with the paper's figures as references, not as proof of reproduction.
+- **Research role**: implements "full-validation certification reduced deployment by 31.7 points on average and reduced the conditional floor-violation rate by 29.1 points", with "These equal-cell averages summarize this factorial design, not an operational population."
+- **Equations**: the equal-cell contrast of policies $a$ and $b$ on outcome $m$, with $m_{c}$ the within-cell mean of cell $c$:
+
+$$
+\Delta_{m}(a,b)=\frac{1}{16}\sum_{c=1}^{16}\left(m_{c}(a)-m_{c}(b)\right).
+$$
+
+- **Implementation distinction**: the paper's triplets (31.7, 3.0, 29.1 points and the others) are reference values; because the generators are re-specified, a gap is reported and attributed, not tuned away.
+
+### Task 15 — `run_task_15`
+
+- **Inputs**: `task_14_output`, `config`, `output_dir`.
+- **Process**: `assemble_contrast_registry_task_15` fixes the 16-cell, nine-contrast scope before resampling; `resample_cluster_cells_task_15` resamples complete factorial cells with the dedicated bootstrap substream, `bootstrap_resample_count` 10,000 times, recording the valid-cell count of each resample; `summarize_bootstrap_intervals_task_15` reports the empirical 2.5th and 97.5th percentiles, point estimates, direction classes and the post hoc disclosure.
+- **Outputs**: `pass`, `task` (15), the paths and SHA-256 digests of `condition_cluster_bootstrap_contrasts.json` and `task_15_certificate.json`.
+- **Transformation**: cell statistics become percentile intervals for each contrast, with no significance test.
+- **Research role**: implements "Paired intervals resample complete factorial cells" and discloses that "A post hoc analysis change replaced planned cell-mean $t$ intervals with condition-cluster bootstrap intervals".
+- **Equations**: the percentile interval over $B=10000$ resamples $\Delta^{(b)}$ of whole cells:
+
+$$
+\mathrm{CI}_{95}=\left[q_{0.025}\left(\Delta^{(1)},\dots,\Delta^{(B)}\right),\ q_{0.975}\left(\Delta^{(1)},\dots,\Delta^{(B)}\right)\right].
+$$
+
+- **Implementation distinction**: zero-deployment exclusions are carried with their counts in every resample, and effects are described without significance tests.
+
+### Task 16 — `run_task_16`
+
+- **Inputs**: keyword arguments `config`, `dependency_output`, `dataset_frames`, `holdout_paths`, `holdout_checksums`, `dataset_ids`, `pools`, `objectives`, `floors_by_objective`, `cache_root`.
+- **Process**: the top-level orchestrator of the primary pipeline, which runs each dataset end to end from validated input to method row. `build_primary_chain_task_16` composes the Task 1–13 primitives in dependency order without duplicating them; `run_one_dataset_task_16` runs one dataset for each requested pool, objective and floor, caching by dataset, pool, objective and stage, verifying certificates and content hashes on resume and enforcing the holdout wall; per-dataset row counts are reconciled with the configured value when the full primary grid is requested.
+- **Outputs**: `chain`, `method_rows`, `dataset_certificates`, `cache_inventory`, `wall_checks`, `total_rows`.
+- **Transformation**: datasets and the sealed protocol become enum-coded method rows, 40 per dataset on the full grid.
+- **Research role**: implements the four-step workflow of Fig. 1: "Candidate generation and ranking are completed before the certification sample is used. Held-out data are used only for final evaluation."
+- **Equations**: rows per dataset and in total:
+
+$$
+2\ \text{pools}\times 4\ \text{floors}\times 5\ \text{policies}=40,\qquad 6400\times 40=256000.
+$$
+
+- **Implementation distinction**: when only part of the grid is requested, per-dataset counts are checked against the total derived from the requested scopes instead of the configured 40.
+
+### Task 17 — `run_task_17`
+
+- **Inputs**: the Task 16 arguments, plus `output_dir` and a checkpoint path.
+- **Process**: `prepare_primary_run_task_17` prepares the run and the checkpoint; `execute_primary_factorial_task_17` runs the Task 16 orchestrator over all datasets, checkpointing only at stage boundaries and verifying cached certificates on resume; `reconcile_primary_factorial_task_17` asserts the arm, cell and policy counts and that no nondeployment became a zero violation; `produce_primary_tables_task_17` writes the Table II/III-style outputs, compares them with the targets and runs the discrepancy checklist.
+- **Outputs**: `method_rows`, `completion_count`, `checkpoint_path`, `resume_events`, the environment-lock hashes at start and end, `reconciliation`, `tables`, `artifacts`, `artifact_hashes`, `table_sha256`.
+- **Transformation**: 6,400 datasets become the hashed 256,000-row primary table and its summary tables.
+- **Research role**: produces "The primary follow-up contains 6,400 datasets and 256,000 seed-level method rows."
+- **Equations**: the reconciliation of rows by arm:
+
+$$
+4800\times 40+1600\times 40=192000+64000=256000.
+$$
+
+- **Implementation distinction**: the environment-lock hash is recorded at the start and the end of the run, so a runtime change during the factorial is detectable.
+
+### Task 18 — `run_task_18`
+
+- **Inputs**: `baf_frame`, `config`, `output_dir`, the Task 1, 2, 5, 10 and 12 outputs, `unseen_level_code`.
+- **Process**: `prepare_baf_partitions_task_18` derives train (months 0–5), validation (month 6) and holdout (month 7), keeps the `-1` sentinels and excludes `device_fraud_count`; `build_baf_cart_pool_task_18` fits CART and extracts paths without forcing five; `enumerate_baf_family_task_18` builds the 30-portfolio family; `certify_baf_forward_task_18` computes the exact upper FPR bound forward from realized false positives; `run_baf_policies_task_18` runs the four policies with abstention allowed.
+- **Outputs**: `partition_certificate`, `cart_pool`, `baf_family`, `forward_certificate`, `policy_rows`, `interpretation`, `source_checksum`, `margin_application_point`, `tolerance_count`, `selection_rule`, the stage certificate path and digest.
+- **Transformation**: the BAF Base frame becomes a single-split candidate-coverage diagnostic, not a claim of fraud-capture utility.
+- **Research role**: implements "maximize recall subject to a 5% false-positive-rate cap" and "full-month certification with an exact upper bound on FPR"; the paper reports that "The FPR constraint was therefore nonbinding for this small candidate pool".
+- **Equations**: with $X$ false positives among $N$ validation negatives:
+
+$$
+U_{\mathrm{FPR}}=B^{-1}\left(1-\alpha_{\mathrm{BAF}}^{\ast};X+1,N-X\right),\qquad \alpha_{\mathrm{BAF}}^{\ast}=\frac{0.05}{30},\qquad \text{certify iff}\ U_{\mathrm{FPR}}\leq 0.05.
+$$
+
+- **Implementation distinction**: the validation negative denominator is reconciled to the observed month counts and never inferred by assuming the reported 0.037% came from zero false positives.
+
+### Task 19 — `run_task_19`
+
+- **Inputs**: keyword arguments `config`, `dependency_output` (Tasks 1, 3, 14 and 17), `diagnostic_certificates`, `cache_root`, `output_dir`, optional `primary_bounds`.
+- **Process**: `build_robustness_frames_task_19` builds the two re-specified frame configurations; `run_validation_size_sweep_task_19` runs the sweep on prefix-stable validation rows with the shortlist frozen once across validation sizes; `prepare_sweep_contexts_task_19` binds the context grid; `run_population_reference_diagnostic_task_19` evaluates sampled certificates on fresh frames; `assert_single_code_path_bounds_task_19` proves the bounds equal the primary Task 11 route.
+- **Outputs**: `frames`, `sweep_contexts`, `sweep`, `diagnostic`, `equivalence`, `certificate` with `artifact_hashes`, `artifact_paths` (the sweep CSV, the diagnostic summary and the certificate).
+- **Transformation**: the stable settings become paired sweep outcomes and diagnostic records through the same primitives as the primary pipeline.
+- **Research role**: implements the sweep with "four stable balanced-generator settings", "100 paired replicates per setting, and validation sizes of 1,500, 15,000, and 150,000", each "evaluated on an independent 100,000-row held-out sample".
+- **Equations**: the sweep's contexts and validation sizes:
+
+$$
+4\ \text{settings}\times 100\ \text{replicates}\times 2\ \text{pools}\times 4\ \text{floors}=3200,\qquad n_{V}\in\lbrace 1500,\ 15000,\ 150000\rbrace.
+$$
+
+- **Implementation distinction**: the training frames are verified identical across validation sizes, and both interfaces must produce identical primitive hashes.
+
+### Task 20 — `run_task_20`
+
+- **Inputs**: keyword arguments `config`, `sweep_outcomes`, `diagnostic_certificates`, `fresh_frames`, `primary_rows`, `dependency_output` (verified Task 8), `output_dir`.
+- **Process**: checks on a deterministic sample of at most 64 frozen shortlists that the Task 8 parse-serialize round trip is byte-identical and that the segregated parser agrees; `reconcile_validation_size_sweep_task_20` reconciles the sweep rows and compares them with the reference values; `run_population_reference_diagnostic_task_20` evaluates each unique union on the fresh frames through the segregated parser; `compare_to_primary_arms_task_20` compares with the primary arms; `write_diagnostic_summary_task_20` writes the hashed summary with its scope limitations.
+- **Outputs**: `sweep`, `diagnostic`, `comparison`, `grammar_agreement`, `artifact_path`, `artifact_sha256`, `certificate`, `dependency_keys`.
+- **Transformation**: sweep rows and diagnostic certificates become a scoped, hashed diagnostic summary.
+- **Research role**: implements Table I and the diagnostic in which "the certification lower bound was below the two-sided 95% Monte Carlo reference interval in 998 cases and overlapped it in one", stated as "not an independent or confirmatory estimate of familywise coverage".
+- **Equations**: the row reconciliation and, when no violation is observed among $m$ deployed certificates, the derived marginal 95% diagnostic (not a familywise limit):
+
+$$
+3200\times 2\ \text{policies}\times 3\ \text{sizes}=19200,\qquad p_{95}(m)=1-0.05^{1/m}.
+$$
+
+- **Implementation distinction**: the 998 / 1 / 0 counts are recorded as reference results with three scope limitations, not as proof of coverage.
+
+### Task 21 — `run_task_21`
+
+- **Inputs**: keyword arguments `config`, `task_1_output`, `task_20_output`, `artifact_paths`, `manifests`, `audit_method_rows`, `frozen_artifacts`, `audit_stream`, `rule_masks`, `partition_index`, `output_dir`.
+- **Process**: `recompute_audit_bounds_task_21` recomputes a predeclared deterministic sample of bounds with both numerical routes; `audit_row_structure_and_family_cardinality_task_21` reconciles schemas, keys, cell counts, family sizes and manifests; `reaudit_idempotence_and_partitions_task_21` rechecks union idempotence and partition disjointness; the run halts at the first failure.
+- **Outputs**: `report_path`, `report_sha256`, `certificate`, `section_counts`, `bound_audit`, `structure_audit`, `reaudit`, `all_passed`, and the Task 1 and Task 20 dependency digests.
+- **Transformation**: frozen artifacts become a hashed audit report whose assertion ledger is built from executed results.
+- **Research role**: implements "The audit recomputes the exact bounds and verifies row structure; it shares generator and metric helpers with the benchmark", so the report discloses that the bound audit checks internal consistency only.
+- **Equations**: each sampled bound must agree across the two routes at the configured tolerance $\epsilon$:
+
+$$
+\left\lvert L^{\mathrm{SciPy}}-L^{\mathrm{independent}}\right\rvert\leq\epsilon,\qquad \left\lvert U^{\mathrm{SciPy}}-U^{\mathrm{independent}}\right\rvert\leq\epsilon.
+$$
+
+- **Implementation distinction**: Task 20's segregated parser is the only comparison path that shares no helper with the benchmark, and the report says so.
+
+### Task 22 — `run_task_22`
+
+- **Inputs**: `stage_ledger_dir`, `output_dir`, `config`, `task_1_config_gate_result`, `required_artifact_classes`, `seal_timestamp`.
+- **Process**: `build_artifact_inventory_task_22` derives the inventory and manifest from the stage ledgers and checks that every required artifact class is present; `hash_and_scan_artifacts_task_22` hashes every file's bytes, records withheld items (the raw BAF data and row-level rule expressions) as withheld and scans for credentials; `seal_artifact_bundle_task_22` writes the bundle archive, its hash and the seal record.
+- **Outputs**: `manifest_path`, `manifest_sha256`, `hash_file_path`, `security_record_path`, `hashes`, `hash_count`, `withheld_count`, `archive_path`, `archive_sha256`, `bundle_hash_path`, `seal_record_path`, `seal_timestamp`, `artifact_count`, `task_1_result_sha256`.
+- **Transformation**: the stage outputs become one sealed, hashed bundle; a regeneration creates a new bundle and a delta, never an overwrite.
+- **Research role**: implements the artifact bundle of the Reproducibility section: "row-level rule expressions and the raw CSV are not redistributed".
+- **Equations**: the bundle hash is the SHA-256 of the exact archive bytes, and every inventory entry is either hashed or withheld:
+
+$$
+h_{\mathrm{bundle}}=\mathrm{SHA256}\left(\mathrm{archive}\ \mathrm{bytes}\right),\qquad \mathrm{hashed}\cap\mathrm{withheld}=\emptyset.
+$$
+
+- **Implementation distinction**: withheld items are recorded as withheld, never as present or hashed, and a credential found in the scan stops the seal.
+
+### Task 23 — `run_task_23`
+
+- **Inputs**: `config`, `computed_artifacts`, `sealed_targets`, `attribution_map`, `upstream_outputs`, `output_dir`.
+- **Process**: `load_target_matrix_task_23` loads the immutable targets and checks their tolerance classes; `compute_target_residuals_task_23` records computed value, target, residual, tolerance and pass or fail per target, comparing the multiplicity levels through correctly rounded rational formatting; `assemble_reproduction_report_task_23` issues the scoped arm-level verdicts; the configuration digest must be unchanged.
+- **Outputs**: `target_matrix`, `residual_matrix`, `report`, `verdict_table`, `upstream_output_digests`, `output_files`, `output_hashes`, `protocol_parameters_modified` (False), `task_23_completed` (True).
+- **Transformation**: computed values and the paper's figures become a residual matrix and a verdict table in which "reproduced" is used only for passed gate and count-identity targets.
+- **Research role**: tests the reproduction against the paper's reported figures, for example "certification deployment increased from 61.3% at 1,500 validation rows to 90.2% at 15,000 and 92.5% at 150,000".
+- **Equations**: the forward count-to-rate identity, never inverted to reconstruct a count, for example $1962/3200$ against 61.3:
+
+$$
+\mathrm{pass}=\mathbb{1}\left[\mathrm{round}\left(100\cdot\frac{\mathrm{count}}{\mathrm{denominator}},1\right)=\mathrm{reported}\right].
+$$
+
+- **Implementation distinction**: synthetic arms are labelled re-specified, and the BAF arm is called checkable only when its denominator and margin gaps are resolved.
+
+### Task 24 — `run_task_24`
+
+- **Inputs**: `config`, `usage_records`, `authors_acknowledgment`, `assisted_task_classes`, `elected_template_uses`, `stage_registry`, the Task 1, 4, 22 and 23 outputs, `output_dir`.
+- **Process**: `build_ai_provenance_log_task_24` records tool, version, date, task class, artifact hash, retained prompt and output, disposition and reviewer per assisted task class, with `UNKNOWN` for information the tool did not supply; `build_prompt_template_use_records_task_24` renders the elected template uses against a sealed protocol view; `close_disclosure_bundle_task_24` reopens the previous seal, writes the honesty preamble and the disclosure report, records the final bundle hash and asserts that no LLM stage is in the computational DAG.
+- **Outputs**: `provenance_log`, `template_use_records`, `closing`, `report_path`, `report_sha256`, `final_bundle_path`, `final_bundle_sha256`, `final_bundle_hash_path`, `delta_entry`, `delta_entry_path`, `attachments`, `upstream_output_hashes`, `certificate`, `run_complete`.
+- **Transformation**: usage records and the sealed bundle become the closed, re-sealed disclosure bundle.
+- **Research role**: implements the paper's disclosure that "OpenAI Codex was used as follows", recorded per task class so that the authorship process can be audited.
+- **Equations**: the closing assertion that the computational DAG $G$ contains no LLM stage:
+
+$$
+\left\lbrace v\in G : v\ \text{is an LLM stage}\right\rbrace=\emptyset.
+$$
+
+- **Implementation distinction**: information the tool did not supply is recorded as `UNKNOWN`, never inferred; the previous seal is reopened and a delta entry recorded rather than overwritten.

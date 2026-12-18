@@ -1,0 +1,72 @@
+# ============================================================================#
+#
+#  Selection-Aware Certification of Client-Constrained Fraud Rule Portfolios
+#  Under Synthetic Distribution Shift
+#
+#  Pinned Python dependencies for the independent implementation of
+#  "Selection-Aware Certification of Client-Constrained Fraud Rule
+#  Portfolios Under Synthetic Distribution Shift" by Rishabh Pande and
+#  Yu Zeng (2026). The pins are the versions of the verified environment
+#  (Python 3.14.6, 64-bit), in which the notebook and the usage example ran.
+#
+#  Dependency Roles:
+#  • numpy: float64 feature matrices, Boolean rule masks, PCG64 substreams
+#  • pandas: raw frames, method rows and aggregation tables
+#  • pyarrow: Parquet schema inspection, holdout files and method tables
+#  • scipy: Beta quantiles (scipy.stats.beta), gammaln and brentq for the
+#    independent binomial-tail route of the Clopper-Pearson bounds
+#  • scikit-learn: DecisionTreeClassifier for the CART candidate pool and
+#    average_precision_score for leaf-budget selection
+#  • PyYAML: reads config.yaml in the usage example (not imported by the
+#    notebook itself)
+#  • notebook, ipykernel: run the Jupyter notebook
+#
+#  Every other import of the notebook belongs to the Python standard
+#  library: copy, csv, hashlib, importlib.metadata, io, itertools, json,
+#  math, numbers, os, platform, re, shutil, struct, subprocess, sys,
+#  tempfile, warnings, zipfile, collections.abc, dataclasses, datetime,
+#  decimal, fractions, functools, pathlib and typing.
+#
+#  No neural-network library (PyTorch or similar) and no LLM client is
+#  required: the study has no neural component, and no language model
+#  enters the computational pipeline.
+#
+#  Paper Reference:
+#  Pande, R., & Zeng, Y. (2026). Selection-Aware Certification of
+#  Client-Constrained Fraud Rule Portfolios Under Synthetic Distribution
+#  Shift. arXiv preprint arXiv:2611.18687.
+#  https://arxiv.org/abs/2611.18687v1
+#
+#  Author: CS Chirinda
+#  License: MIT
+#  Version: 1.0.0
+#
+#  Install with:  python -m pip install -r requirements.txt
+#
+# ============================================================================#
+
+# Numerical arrays, seeded generators and Boolean masks
+numpy==2.4.6
+
+# Tabular data frames
+pandas==3.0.3
+
+# Parquet input and output
+pyarrow==23.0.1
+
+# Exact Beta quantiles and the independent bound route
+scipy==1.18.0
+
+# CART candidate pool and average precision
+scikit-learn==1.9.0
+
+# Configuration file reader for the usage example
+PyYAML==6.0.3
+
+# Jupyter runtime for the notebook
+notebook==7.5.7
+ipykernel==6.31.0
+
+# Optional: a LaTeX toolchain is recorded by Task 3's environment lock when
+# present, for report building; it is not a Python package and is not
+# required to run the pipeline.
