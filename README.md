@@ -229,8 +229,8 @@ The notebook works through the paper in seven phases.
 The diagram below illustrates the Inputs, Processes and Outputs (IPOs) of the implemented approach:
 
 <div align="center">
-  <a href="https://github.com/chirindaopensource/selection_aware_certification_of_client_constrained_fraud_rule_portfolios/blob/main/selection_aware_certification_of_client_constrained_fraud_rule_portfolios_ipo_main_1.png">
-    <img src="https://raw.githubusercontent.com/chirindaopensource/selection_aware_certification_of_client_constrained_fraud_rule_portfolios/main/selection_aware_certification_of_client_constrained_fraud_rule_portfolios_ipo_main_1.png" alt="Inputs, processes and outputs of the selection-aware certification pipeline" width="100%">
+  <a href="https://github.com/chirindaopensource/selection_aware_certification_of_client_constrained_fraud_rule_portfolios/blob/main/selection_aware_certification_of_client_constrained_fraud_rule_portfolios_ipo_main_2.png">
+    <img src="https://raw.githubusercontent.com/chirindaopensource/selection_aware_certification_of_client_constrained_fraud_rule_portfolios/main/selection_aware_certification_of_client_constrained_fraud_rule_portfolios_ipo_main_2.png" alt="Inputs, processes and outputs of the selection-aware certification pipeline" width="100%">
   </a>
 </div>
 
