@@ -6,7 +6,7 @@ Step callables and private helpers are described inside their parent task, not c
 
 Python implementation author: **CS Chirinda**.
 
-**Sources.** Each entry is taken from the orchestrator's signature and documented contract, from the step callables it calls, and from the notebook's study configuration `STUDY_CONFIG`. The methodological standard is the paper, Rishabh Pande and Yu Zeng (2026), *Selection-Aware Certification of Client-Constrained Fraud Rule Portfolios Under Synthetic Distribution Shift* (the `latex_context.txt`). Quotations come from that source; its numbered equations are the OR strategy (1) and the two client objectives (2) and (3).
+**Sources.** Each entry is taken from the orchestrator's signature and documented contract, from the step callables it calls, and from the notebook's study configuration `STUDY_CONFIG`. The methodological standard is the paper, Rishabh Pande and Yu Zeng (2026), *Selection-Aware Certification of Client-Constrained Fraud Rule Portfolios Under Synthetic Distribution Shift*. Quotations come from that source; its numbered equations are the OR strategy (1) and the two client objectives (2) and (3).
 
 **How the 24 tasks fit together.** The paper selects bounded OR portfolios of fraud rules under a client floor and compares point-estimate selection, a fixed safety margin and exact one-sided Clopper–Pearson certification with a Bonferroni correction. The pipeline is a chain of sealed stages; a stage runs only when its predecessors' certificates are present and unmodified:
 
